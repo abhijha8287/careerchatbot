@@ -16,7 +16,11 @@ from langchain.chains.question_answering import load_qa_chain
 load_dotenv()
 
 
-llm = ChatOpenAI(model_name="gpt-4", api_key=st.secrets["api_key"], temperature=0.4 )
+# Groq's API is OpenAI-compatible, so ChatOpenAI works for both
+PROVIDERS = {
+    "OpenAI": {"secret": "api_key", "model": "gpt-4", "base_url": None},
+    "Groq": {"secret": "groq_api_key", "model": "openai/gpt-oss-120b", "base_url": "https://api.groq.com/openai/v1"},
+}
 
 
 
@@ -28,7 +32,9 @@ def create_vector_db():
     vectordb=FAISS.from_documents(documents=data, embedding=instructor_embedding)
     vectordb.save_local(vectordb_file_path)
 
-def get_qa_chain():    
+def get_qa_chain(provider, api_key):
+    config = PROVIDERS[provider]
+    llm = ChatOpenAI(model_name=config["model"], api_key=api_key, base_url=config["base_url"], temperature=0.4)
     vectordb = FAISS.load_local(vectordb_file_path, instructor_embedding, allow_dangerous_deserialization=True)
     retrieval= vectordb.as_retriever(score_threshold=0.7)
 
@@ -49,7 +55,7 @@ def get_qa_chain():
     return chain
 
 if __name__ == "__main__":
-    chain=get_qa_chain()
+    chain=get_qa_chain("OpenAI", st.secrets["api_key"])
 
     print(chain.invoke("I am a student and I want to learn a new skill. Can you suggest me a course?"))
 

@@ -8,7 +8,7 @@ Practice with retrieval-augmented generation (RAG): grounding an LLM's answers i
 ## What it does
 - Loads `data.csv` (career questions and answers) and embeds it with BGE embeddings
 - Stores the vectors in a local FAISS index ("Create Knowledgebase" button)
-- Retrieves the closest entries for a question and answers with GPT-4 through a `RetrievalQA` chain
+- Retrieves the closest entries for a question and answers with GPT-4 (OpenAI) or GPT-OSS 120B (Groq) through a `RetrievalQA` chain
 - Falls back to general knowledge when the data has no match, and declines questions unrelated to careers
 
 ## Project structure
@@ -23,7 +23,7 @@ careerchatbot/
 ```
 
 ## Getting started
-Requirements: Python 3.10+, an OpenAI API key.
+Requirements: Python 3.10+, an OpenAI or Groq API key.
 ```bash
 git clone https://github.com/abhijha8287/careerchatbot.git
 cd careerchatbot
@@ -37,9 +37,12 @@ Click "Create Knowledgebase" once to rebuild the index, then ask a question.
 | Variable | Purpose |
 |:--|:--|
 | `api_key` in `.streamlit/secrets.toml` | OpenAI API key |
+| `groq_api_key` in `.streamlit/secrets.toml` | Groq API key |
+
+Pick the provider in the sidebar. A key typed there is used instead of the one in secrets.
 
 ## Tech stack
-Python, LangChain, OpenAI GPT-4, HuggingFace BGE embeddings, FAISS, Streamlit
+Python, LangChain, OpenAI GPT-4, Groq, HuggingFace BGE embeddings, FAISS, Streamlit
 
 ## Notes
 Live demo: https://careerchatbotbyabhishek.streamlit.app (on the free Streamlit tier it may take a few seconds to wake up).
